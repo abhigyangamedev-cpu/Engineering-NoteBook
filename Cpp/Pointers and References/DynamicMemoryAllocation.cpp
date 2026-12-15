@@ -36,4 +36,5 @@ int main () {
 
     delete [] temps;                         // new[] must be matched with delete[]
     temps = nullptr;
+    return 0;
 }

@@ -42,6 +42,6 @@ int main() {
     // Example 4
     int arr[5] = {1, 2, 3, 4, 5};
     displayNumbers(arr, 5);
-
+    return 0;
 
 }

@@ -13,5 +13,6 @@ int main() {
     cout << a << " " << b << endl;
     swapPointers(&a,&b);
     cout << a << " " << b << endl;
+    return 0;
 }
 
