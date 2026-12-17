@@ -1,0 +1,7 @@
+# Local CMake config and CLion build output
+CMakeLists.txt
+cmake-build-*/
+build/
+
+# Personal Claude Code settings
+.claude/settings.local.json
