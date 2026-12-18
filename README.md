@@ -47,7 +47,7 @@ LeetCode solutions in `DSA/Arrays and Vectors/Leetcode/`:
 
 ### Strings
 
-LeetCode solutions in `DSA/Strings/Leetcode/`:
+LeetCode solutions in `DSA/Strings and Character Arrays`:
 
 | #   | Problem                |
 |-----|------------------------|

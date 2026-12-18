@@ -16,7 +16,7 @@ bool isPalindrome(int x) {
 }
 */
 
-// Follow Up without using Strings
+// Follow Up without using Strings and Character Arrays
 bool isPalindrome(int x) {
     if (x < 0 || (x % 10 == 0 && x != 0)) return false;   // negatives and numbers ending in 0
     int reversedHalf = 0;

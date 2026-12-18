@@ -1,7 +1,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-void swap(int s, int e, vector<int>& v){
+void reverse(int s, int e, vector<int>& v){
     while(s <= e){
         int temp = v[s];
         v[s] = v[e];
@@ -14,9 +14,9 @@ void swap(int s, int e, vector<int>& v){
 void rotate(vector<int>& nums, int k) {
     k = k%nums.size();
 
-    swap(0,nums.size()-1,nums);
-    swap(0,k-1,nums);
-    swap(k,nums.size()-1,nums);
+    reverse(0,nums.size()-1,nums);
+    reverse(0,k-1,nums);
+    reverse(k,nums.size()-1,nums);
 }
 
 int main()
