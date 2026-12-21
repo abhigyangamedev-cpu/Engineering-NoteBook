@@ -1,0 +1,57 @@
+name: Fix C++ bugs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.cpp"
+
+concurrency:
+  group: fix-cpp
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    # Skip pushes that say [skip-claude] in the commit message
+    if: ${{ !contains(github.event.head_commit.message, '[skip-claude]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Find the C++ files changed in this push
+        id: changed
+        run: |
+          LIST="${{ runner.temp }}/changed.txt"
+          BEFORE="${{ github.event.before }}"
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git diff --name-only --diff-filter=AM "$BEFORE" "${{ github.sha }}" -- '*.cpp' > "$LIST"
+          else
+            # First push or a force push: the old commit is gone, so check every C++ file
+            git ls-files '*.cpp' > "$LIST"
+          fi
+          echo "Files to check:"; cat "$LIST"
+          echo "count=$(grep -c . "$LIST" || true)" >> "$GITHUB_OUTPUT"
+          echo "list=$LIST" >> "$GITHUB_OUTPUT"
+
+      - name: Check and fix with Claude
+        if: steps.changed.outputs.count != '0'
+        uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            The files to check are listed, one per line, in ${{ steps.changed.outputs.list }}.
+            Follow the "Fixing rules" section of CLAUDE.md exactly.
+            The commit that triggered this run is ${{ github.sha }}.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --max-turns 40
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(g++:*),Bash(./*),Bash(timeout:*),Bash(printf:*),Bash(echo:*),Bash(cat:*),Bash(mkdir:*),Bash(git:*),Bash(gh pr create:*)"
