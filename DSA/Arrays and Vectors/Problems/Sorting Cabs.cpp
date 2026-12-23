@@ -19,3 +19,4 @@ int main()
     vector<pair<int,int>> ans = sortCabs(pairs);
     for (auto &p : ans) cout << "(" << p.first << "," << p.second << ")" << endl;
 }
+
