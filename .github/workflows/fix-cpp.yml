@@ -19,7 +19,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      id-token: write
     steps:
       - uses: actions/checkout@v6
         with:
@@ -40,18 +39,24 @@ jobs:
           echo "count=$(grep -c . "$LIST" || true)" >> "$GITHUB_OUTPUT"
           echo "list=$LIST" >> "$GITHUB_OUTPUT"
 
+      - uses: actions/setup-node@v4
+        if: steps.changed.outputs.count != '0'
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        if: steps.changed.outputs.count != '0'
+        run: npm install -g @anthropic-ai/claude-code
+
       - name: Check and fix with Claude
         if: steps.changed.outputs.count != '0'
-        uses: anthropics/claude-code-action@v1
         env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GH_TOKEN: ${{ github.token }}
-        with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          prompt: |
-            The files to check are listed, one per line, in ${{ steps.changed.outputs.list }}.
-            Follow the "Fixing rules" section of CLAUDE.md exactly.
-            The commit that triggered this run is ${{ github.sha }}.
-          claude_args: |
-            --model claude-sonnet-5-5
-            --max-turns 40
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(g++:*),Bash(./*),Bash(timeout:*),Bash(printf:*),Bash(echo:*),Bash(cat:*),Bash(mkdir:*),Bash(git:*),Bash(gh pr create:*)"
+        run: |
+          git config user.name "claude-fixer"
+          git config user.email "claude-fixer@users.noreply.github.com"
+          claude -p "The files to check are listed, one per line, in ${{ steps.changed.outputs.list }}. Follow the 'Fixing rules' section of CLAUDE.md exactly. The commit that triggered this run is ${{ github.sha }}." \
+            --model claude-sonnet-5-5 \
+            --max-turns 40 \
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(g++:*),Bash(./*),Bash(/tmp/*),Bash(timeout:*),Bash(printf:*),Bash(echo:*),Bash(cat:*),Bash(mkdir:*),Bash(git:*),Bash(gh pr create:*)"
