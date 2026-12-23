@@ -3,8 +3,8 @@ using namespace std;
 
 bool compare(pair<int,int> a, pair<int,int> b)
 {
-    int x = sqrt(pow(a.first, 2) + pow(a.second, 2));
-    int y = sqrt(pow(b.first, 2) + pow(b.second,2));
+    long long x = 1LL * a.first * a.first + 1LL * a.second * a.second; // fixed: int-truncated sqrt made unequal distances tie; compare exact squared distance
+    long long y = 1LL * b.first * b.first + 1LL * b.second * b.second; // fixed: same as above
     return x < y;
 }
 
