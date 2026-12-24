@@ -28,6 +28,7 @@ Engineering-NoteBook/
     │   ├── Leetcode/
     │   └── Problems/
     ├── LeetCode Misc/
+    ├── Linked List/
     ├── Searching/
     │   ├── Leetcode/
     │   └── Problems/
@@ -76,6 +77,12 @@ Practice problems:
 | #   | Problem                |
 |-----|------------------------|
 | 9   | Palindrome Number      |
+
+### Linked List
+
+Practice problems:
+
+- SinglyLinkedList
 
 ### Searching
 
